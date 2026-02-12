@@ -32,16 +32,31 @@ Visit http://localhost:5000
 
 ```bash
 pytest tests/ -v
+# Or run pre-deployment verification:
+python verify_deployment.py
 ```
 
 ## Deployment
 
+### Pre-deployment verification
+
+Before pushing to main, verify everything works locally:
+
+```bash
+python verify_deployment.py
+```
+
 ### Automatic deployment via GitHub Actions
 
-Push to `master` branch triggers:
+Push to `main` branch triggers:
 
 1. Run full test suite (170 tests)
-2. Deploy to Heroku (if tests pass)
+2. Deploy to Heroku (if tests pass and secrets are configured)
+
+**Required GitHub Secrets:**
+
+- `HEROKU_API_KEY`: Get from [Heroku Dashboard](https://dashboard.heroku.com/account) → Account Settings → API Key
+- `HEROKU_EMAIL`: Your Heroku account email
 
 ### Manual deployment options
 
@@ -49,7 +64,7 @@ Push to `master` branch triggers:
 
 ```bash
 heroku create gexp-exchange-mapper
-git push heroku master
+git push heroku main
 ```
 
 **Railway:**

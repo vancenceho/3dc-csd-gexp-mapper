@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GEXP Exchange Mapper</title>
+    <style>
+      :root {
+        --accent: #4f46e5;
+        --accent-light: #818cf8;
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --muted: #64748b;
+        --green: #16a34a;
+        --amber: #d97706;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 2rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.25rem;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+      }
+      /* ---- Form ---- */
+      .form-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        max-width: 720px;
+        margin: 0 auto 2rem;
+      }
+      .form-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .form-group {
+        flex: 1;
+        min-width: 180px;
+      }
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+      }
+      select,
+      input[type="number"] {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        background: #fff;
+      }
+      /* ---- Taken modules accordion ---- */
+      details {
+        margin-bottom: 1rem;
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.5rem 0;
+        color: var(--accent);
+      }
+      .mod-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 0.35rem 0.75rem;
+        max-height: 260px;
+        overflow-y: auto;
+        padding: 0.5rem 0;
+      }
+      .mod-grid label {
+        font-size: 0.82rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+      }
+      .mod-grid input[type="checkbox"] {
+        accent-color: var(--accent);
+      }
+      /* ---- Button ---- */
+      .btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 0.65rem 1.6rem;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.15s;
+      }
+      .btn:hover {
+        background: var(--accent-light);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      /* ---- Results ---- */
+      #results {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .summary-bar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .summary-bar .count {
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+      .uni-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.25rem;
+        margin-bottom: 0.75rem;
+        transition: box-shadow 0.15s;
+      }
+      .uni-card:hover {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      }
+      .uni-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .uni-name {
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+      .badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .badge.ideal {
+        background: #dcfce7;
+        color: var(--green);
+      }
+      .badge.viable {
+        background: #fef3c7;
+        color: var(--amber);
+      }
+      .hit-section {
+        margin-top: 0.6rem;
+      }
+      .hit-section h4 {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .hit-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      .hit-table th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--border);
+        padding: 0.3rem 0.4rem;
+      }
+      .hit-table td {
+        padding: 0.3rem 0.4rem;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .cat {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+      }
+      .cat-core {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+      .cat-elec {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      .cat-gen {
+        background: #f1f5f9;
+        color: var(--muted);
+      }
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--muted);
+      }
+      .spinner {
+        display: none;
+      }
+      .spinner.show {
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="max-width: 720px; margin: 0 auto">
+      <h1>🌏 GEXP Exchange Mapper</h1>
+      <p class="subtitle">
+        Find partner universities that offer CSD modules for your Term 6
+        exchange. Optionally filter by specialisation track.
+      </p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="track">Specialisation Track</label>
+          <select id="track">
+            <option value="">— No Track —</option>
+            {% for t in tracks %}
+            <option value="{{ t }}" {% if t == "Security" %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="period">Exchange Period</label>
+          <select id="period">
+            <option value="">Both (Fall & Spring)</option>
+            <option value="Fall">Fall</option>
+            <option value="Spring">Spring</option>
+          </select>
+        </div>
+        <div class="form-group" style="max-width: 120px">
+          <label for="goal" id="goal-label">Module Goal</label>
+          <input type="number" id="goal" min="1" max="6" value="2" />
+        </div>
+      </div>
+
+      <details>
+        <summary>
+          Modules I've already taken ({{ mandatory_cores|length }} cores always
+          included + {{ modules|length }} electives)
+        </summary>
+        <div
+          style="
+            font-size: 0.78rem;
+            color: var(--muted);
+            padding: 0.4rem 0 0.2rem;
+            margin-bottom: 0.3rem;
+            border-bottom: 1px solid var(--border);
+          "
+        >
+          CSD Mandatory Cores (always taken by Term 6)
+        </div>
+        <div class="mod-grid" style="max-height: none; margin-bottom: 0.5rem">
+          {% for code, name in mandatory_cores.items() %}
+          <label style="opacity: 0.6"
+            ><input type="checkbox" value="{{ code }}" checked disabled /> {{
+            code }} {{ name }}</label
+          >
+          {% endfor %}
+        </div>
+        <div
+          style="
+            font-size: 0.78rem;
+            color: var(--muted);
+            padding: 0.4rem 0 0.2rem;
+            margin-bottom: 0.3rem;
+            border-bottom: 1px solid var(--border);
+          "
+        >
+          Electives (check any you've already taken)
+        </div>
+        <div class="mod-grid">
+          {% for code, name in modules.items() %}
+          <label
+            ><input type="checkbox" value="{{ code }}" class="taken-cb" /> {{
+            code }} {{ name }}</label
+          >
+          {% endfor %}
+        </div>
+      </details>
+
+      <details>
+        <summary>
+          Must-Map Modules (only show universities that offer these)
+        </summary>
+        <p
+          style="
+            font-size: 0.78rem;
+            color: var(--muted);
+            padding: 0.4rem 0 0.4rem;
+          "
+        >
+          Check any SUTD modules you <strong>must</strong> be able to map at the
+          exchange university. Universities that don't offer
+          <em>all</em> selected modules will be filtered out.
+        </p>
+        <div class="mod-grid">
+          {% for code, name in modules.items() %}
+          <label
+            ><input type="checkbox" value="{{ code }}" class="must-cb" /> {{
+            code }} {{ name }}</label
+          >
+          {% endfor %}
+        </div>
+      </details>
+
+      <button class="btn" id="go-btn" onclick="runQuery()">
+        <span class="spinner" id="spinner">⏳</span> Find Universities
+      </button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+      // Update goal label based on track selection
+      document.getElementById("track").addEventListener("change", function () {
+        const label = document.getElementById("goal-label");
+        label.textContent = this.value ? "Track Goal" : "Module Goal";
+      });
+      // Set initial label
+      (function () {
+        const label = document.getElementById("goal-label");
+        const track = document.getElementById("track");
+        label.textContent = track.value ? "Track Goal" : "Module Goal";
+      })();
+
+      // Mutual exclusion: taken ↔ must-map
+      document.querySelectorAll(".taken-cb").forEach((cb) => {
+        cb.addEventListener("change", function () {
+          const peer = document.querySelector(
+            `.must-cb[value="${this.value}"]`,
+          );
+          if (peer) {
+            peer.disabled = this.checked;
+            if (this.checked) peer.checked = false;
+          }
+        });
+      });
+      document.querySelectorAll(".must-cb").forEach((cb) => {
+        cb.addEventListener("change", function () {
+          const peer = document.querySelector(
+            `.taken-cb[value="${this.value}"]`,
+          );
+          if (peer) {
+            peer.disabled = this.checked;
+            if (this.checked) peer.checked = false;
+          }
+        });
+      });
+
+      async function runQuery() {
+        const btn = document.getElementById("go-btn");
+        const spinner = document.getElementById("spinner");
+        btn.disabled = true;
+        spinner.classList.add("show");
+
+        const taken = [...document.querySelectorAll(".taken-cb:checked")].map(
+          (cb) => cb.value,
+        );
+        const must_map = [...document.querySelectorAll(".must-cb:checked")].map(
+          (cb) => cb.value,
+        );
+        const body = {
+          track: document.getElementById("track").value, // "" for No Track
+          period: document.getElementById("period").value,
+          goal: parseInt(document.getElementById("goal").value, 10),
+          taken: taken,
+          must_map: must_map,
+        };
+
+        try {
+          const resp = await fetch("/recommend", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await resp.json();
+          renderResults(data);
+        } catch (e) {
+          document.getElementById("results").innerHTML =
+            `<div class="empty-state">❌ Error: ${e.message}</div>`;
+        } finally {
+          btn.disabled = false;
+          spinner.classList.remove("show");
+        }
+      }
+
+      function renderResults(data) {
+        const el = document.getElementById("results");
+        const isNoTrack = !document.getElementById("track").value;
+        if (!data.results.length) {
+          el.innerHTML = `<div class="empty-state">No universities match your criteria. Try broadening your filters.</div>`;
+          return;
+        }
+
+        const idealCount = data.results.filter((r) => r.is_ideal).length;
+        const idealLabel = isNoTrack ? "meet goal" : "ideal";
+        const isBoth = !document.getElementById("period").value;
+        const mustMapCount =
+          document.querySelectorAll(".must-cb:checked").length;
+        const mustMapNote = mustMapCount
+          ? `<div style="font-size:.8rem;color:var(--accent);margin-top:.35rem;">🔒 Filtered to universities offering ${mustMapCount} must-map module${mustMapCount > 1 ? "s" : ""}</div>`
+          : "";
+        let html = `
+    <div class="summary-bar">
+      <div><span class="count">${data.count}</span> universities found${mustMapNote}</div>
+      <div style="font-size:.85rem;color:var(--muted)">${idealCount} ${idealLabel} · ${data.count - idealCount} viable</div>
+    </div>`;
+
+        for (const r of data.results) {
+          const badge = r.is_ideal
+            ? `<span class="badge ideal">${isNoTrack ? "✓ Meets Goal" : "★ Ideal"}</span>`
+            : `<span class="badge viable">Viable</span>`;
+
+          let trackRows = r.track_hits.map((h) => hitRow(h)).join("");
+          let genRows = r.general_hits.map((h) => hitRow(h)).join("");
+          const genLabel = isNoTrack ? "CSD Modules" : "General CSD";
+          const periodTag = isBoth
+            ? ` <span style="font-size:.75rem;padding:0.15rem 0.45rem;border-radius:4px;background:${r.period === "Fall" ? "#fef3c7" : "#dbeafe"};color:${r.period === "Fall" ? "#92400e" : "#1e40af"};margin-left:.4rem;">${r.period}</span>`
+            : "";
+
+          html += `
+    <div class="uni-card">
+      <div class="uni-header">
+        <span class="uni-name">${r.university}${periodTag}</span>
+        <div>${badge} <span style="font-size:.8rem;color:var(--muted);margin-left:.4rem;">${r.viability_count} modules</span></div>
+      </div>
+      ${
+        r.track_hits.length
+          ? `
+      <div class="hit-section">
+        <h4>Track Modules (${r.track_hits.length})</h4>
+        <table class="hit-table"><tr><th>SUTD</th><th>Host</th><th>Type</th></tr>${trackRows}</table>
+      </div>`
+          : ""
+      }
+      ${
+        r.general_hits.length
+          ? `
+      <div class="hit-section">
+        <h4>${genLabel} (${r.general_hits.length})</h4>
+        <table class="hit-table"><tr><th>SUTD</th><th>Host</th><th>Type</th></tr>${genRows}</table>
+      </div>`
+          : ""
+      }
+    </div>`;
+        }
+
+        el.innerHTML = html;
+      }
+
+      function hitRow(h) {
+        const catCls =
+          h.category === "track_core"
+            ? "cat-core"
+            : h.category === "track_elective"
+              ? "cat-elec"
+              : "cat-gen";
+        const catLabel =
+          h.category === "track_core"
+            ? "Core"
+            : h.category === "track_elective"
+              ? "Elective"
+              : "General";
+        return `<tr>
+    <td><strong>${h.sutd_code}</strong> ${h.sutd_name}</td>
+    <td>${h.host_code} — ${h.host_title}</td>
+    <td><span class="cat ${catCls}">${catLabel}</span></td>
+  </tr>`;
+      }
+    </script>
+  </body>
+</html>

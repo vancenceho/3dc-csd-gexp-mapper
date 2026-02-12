@@ -51,12 +51,18 @@ python verify_deployment.py
 Push to `main` branch triggers:
 
 1. Run full test suite (170 tests)
-2. Deploy to Heroku (if tests pass and secrets are configured)
+2. Deploy to Heroku (with fallback methods if primary fails)
 
-**Required GitHub Secrets:**
+**Setup GitHub Secrets (Settings → Secrets and variables → Actions):**
 
 - `HEROKU_API_KEY`: Get from [Heroku Dashboard](https://dashboard.heroku.com/account) → Account Settings → API Key
 - `HEROKU_EMAIL`: Your Heroku account email
+
+**Alternative deployment platforms:**
+
+- **Render**: Connect GitHub repo at [render.com](https://render.com) - auto-deploys on push (easiest)
+- **Railway**: Set `RAILWAY_TOKEN` secret and uncomment Railway section in workflow
+- **Heroku**: Uses current GitHub Actions setup with dual fallback methods
 
 ### Manual deployment options
 

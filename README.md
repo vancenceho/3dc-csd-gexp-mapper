@@ -1,6 +1,6 @@
 # GEXP Exchange Mapper
 
-A web application for SUTD CSD students to find partner universities for Term 6 exchange programs.
+A web application for SUTD CSD students to explore and plan Term 6 exchange options, now split into a **Python backend API** and a **Flutter web frontend**.
 
 ## Features
 
@@ -10,91 +10,151 @@ A web application for SUTD CSD students to find partner universities for Term 6 
 - **Viability scoring**: Universities ranked by number of mappable modules
 - **No-track mode**: For students who haven't chosen a specialization
 
-## Development
+## Project structure
 
-### Setup
+- `backend/`
+  - Flask API (`app.py`) and recommendation engine
+  - Dependencies in `backend/requirements.txt`
+  - Tests in `backend/tests/`
+- `frontend/`
+  - Flutter web application
+  - Built assets in `frontend/build/web/` (for GitHub Pages)
+
+## Local development
+
+### Prerequisites
+
+- Python 3.11+ (CI runs on Python 3.12)
+- [Flutter](https://docs.flutter.dev/get-started/install) (stable channel) with Chrome installed
+- `make` (available by default on macOS/Linux; on Windows use WSL or run the commands manually)
+
+### Quick start (recommended)
+
+From the repository root:
 
 ```bash
+# 1. Start the backend (terminal 1)
+make deploy-backend
+
+# 2. Start the Flutter web frontend (terminal 2)
+make deploy-frontend
+```
+
+By default:
+
+- The backend runs on `http://localhost:5001/` and exposes an API at `http://localhost:5001/api/meta`.
+- The frontend runs in Chrome via `flutter run -d chrome` (Flutter chooses the exact port).
+
+You can change the URLs used by the `Makefile` with environment variables:
+
+```bash
+BACKEND_URL=http://localhost:5001/api/meta FRONTEND_URL=http://localhost:8080/ make verify
+```
+
+### Backend only
+
+```bash
+cd backend
 python -m venv .venv
-.venv\Scripts\activate  # Windows
+source .venv/bin/activate        # macOS/Linux
+# .venv\Scripts\activate         # Windows (PowerShell / cmd)
+
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+
+# Run the Flask API (port can be overridden with PORT)
+PORT=5001 python app.py
 ```
 
-### Run locally
+The backend should now be reachable at `http://localhost:5001/`.
+
+### Frontend only
+
+Make sure you have Flutter installed and on your `PATH`, then:
 
 ```bash
-python app.py
+cd frontend
+flutter pub get
+flutter run -d chrome
 ```
 
-Visit http://localhost:5000
+This will start a Flutter web dev server and open the app in Chrome.
 
-### Run tests
+## Testing
+
+### Run backend tests
+
+Using the `Makefile`:
 
 ```bash
-pytest tests/ -v
-# Or run pre-deployment verification:
-python verify_deployment.py
+make backend-test
 ```
+
+Or directly:
+
+```bash
+cd backend
+python -m pytest tests/ --tb=short -q
+```
+
+### Verify local deployment
+
+Once both backend and frontend are running locally, you can sanity‑check connectivity:
+
+```bash
+make verify
+```
+
+This pings:
+
+- `BACKEND_URL` (defaults to `http://localhost:5001/api/meta`)
+- `FRONTEND_URL` (defaults to `http://localhost:8080/`)
+
+Override these environment variables if your local ports differ.
 
 ## Deployment
 
-### Pre-deployment verification
+### CI/CD with GitHub Actions and GitHub Pages
 
-Before pushing to main, verify everything works locally:
+On every push or pull request to `main`:
 
-```bash
-python verify_deployment.py
-```
+- **Test job**
+  - Sets up Python 3.12
+  - Installs backend dependencies from `backend/requirements.txt`
+  - Runs the backend test suite in `backend/tests/`
 
-### Automatic deployment via GitHub Actions
+On pushes to `main`:
 
-Push to `main` branch triggers:
+- **Deploy job**
+  - Checks out the repo
+  - Sets up Flutter (stable channel)
+  - Builds the Flutter web app from `frontend/`:
+    - `flutter pub get`
+    - `flutter build web --release --base-href "/${GITHUB_REPOSITORY#*/}/"`
+  - Uploads `frontend/build/web` as a GitHub Pages artifact
+  - Deploys the artifact to GitHub Pages
 
-1. Run full test suite (170 tests)
-2. Deploy static version to GitHub Pages automatically
+After GitHub Pages is configured for the repository (source: **GitHub Actions**), your app will be available at:
 
-**No secrets required!** The static HTML version with sample data deploys automatically.
+- `https://<github-username>.github.io/<repo-name>/`
 
-**Live demo:** https://cyrahahaha.github.io/3dc-hackathon/
+You can find the exact URL under the repository **Settings → Pages**.
 
-**For full Python app deployment:**
+### Backend hosting
 
-- **Render**: Connect GitHub repo at [render.com](https://render.com) - auto-deploys Flask app
-- **Railway**: Connect GitHub repo at [railway.app](https://railway.app) - auto-deploys Flask app
-- **Heroku**: Requires manual setup with secrets (see DEPLOYMENT.md)
+The GitHub Pages deployment hosts the **frontend only**. To expose the backend publicly you can:
 
-### Manual deployment options
+- Deploy `backend/` to any Python-friendly platform (Render, Railway, etc.)
+- Configure the backend URL in the Flutter app (or via environment/config) so that the frontend talks to your deployed API instead of `localhost`.
 
-**Heroku:**
+Typical production environment variables for the backend:
 
-```bash
-heroku create gexp-exchange-mapper
-git push heroku main
-```
-
-**Railway:**
-
-```bash
-railway login
-railway init
-railway up
-```
-
-### Environment Variables
-
-For production deployment, set:
-
-- `FLASK_ENV=production`
-- `PORT` (auto-set by most platforms)
-
-## Data Sources
-
-- `GEXP Reference course list (CSD).xlsx`: 1639 mappings across 72 universities
-- `sutd_tracks.json`: Track definitions and module classifications
+- `PORT` – port the Flask app listens on (provided by most platforms)
+- Any additional secrets or API keys specific to your deployment platform
 
 ## Architecture
 
-- **Backend**: Flask + pandas for Excel processing
-- **Frontend**: Vanilla HTML/CSS/JS (no framework dependencies)
-- **Testing**: pytest with 170 comprehensive tests
-- **CI/CD**: GitHub Actions
+- **Backend**: Flask API in `backend/app.py` with data processing and recommendation logic
+- **Frontend**: Flutter web app in `frontend/` for an interactive UI
+- **Testing**: pytest suite under `backend/tests/`
+- **CI/CD**: GitHub Actions for backend tests and automatic frontend deployment to GitHub Pages

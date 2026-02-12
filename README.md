@@ -51,18 +51,17 @@ python verify_deployment.py
 Push to `main` branch triggers:
 
 1. Run full test suite (170 tests)
-2. Deploy to Heroku (with fallback methods if primary fails)
+2. Deploy static version to GitHub Pages automatically
 
-**Setup GitHub Secrets (Settings → Secrets and variables → Actions):**
+**No secrets required!** The static HTML version with sample data deploys automatically.
 
-- `HEROKU_API_KEY`: Get from [Heroku Dashboard](https://dashboard.heroku.com/account) → Account Settings → API Key
-- `HEROKU_EMAIL`: Your Heroku account email
+**Live demo:** https://cyrahahaha.github.io/3dc-hackathon/
 
-**Alternative deployment platforms:**
+**For full Python app deployment:**
 
-- **Render**: Connect GitHub repo at [render.com](https://render.com) - auto-deploys on push (easiest)
-- **Railway**: Set `RAILWAY_TOKEN` secret and uncomment Railway section in workflow
-- **Heroku**: Uses current GitHub Actions setup with dual fallback methods
+- **Render**: Connect GitHub repo at [render.com](https://render.com) - auto-deploys Flask app
+- **Railway**: Connect GitHub repo at [railway.app](https://railway.app) - auto-deploys Flask app
+- **Heroku**: Requires manual setup with secrets (see DEPLOYMENT.md)
 
 ### Manual deployment options
 

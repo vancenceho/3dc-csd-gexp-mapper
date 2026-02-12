@@ -32,46 +32,22 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          fetch-depth: 0
+          path: .
 
-      # Try the simpler heroku-deploy action first
-      - name: Deploy to Heroku (Option 1)
-        uses: akhileshns/heroku-deploy@v3.13.15
-        with:
-          heroku_api_key: ${{secrets.HEROKU_API_KEY}}
-          heroku_app_name: "gexp-exchange-mapper"
-          heroku_email: ${{secrets.HEROKU_EMAIL}}
-          buildpack: "heroku/python"
-          appdir: "."
-        continue-on-error: true
-        id: heroku_deploy_attempt1
-
-      # Fallback: Manual Heroku CLI deployment
-      - name: Deploy to Heroku (Option 2 - Fallback)
-        if: steps.heroku_deploy_attempt1.outcome == 'failure'
-        env:
-          HEROKU_API_KEY: ${{secrets.HEROKU_API_KEY}}
-        run: |
-          # Install Heroku CLI
-          curl https://cli-assets.heroku.com/install-ubuntu.sh | sh
-
-          # Login and deploy
-          echo $HEROKU_API_KEY | heroku auth:token
-          heroku create gexp-exchange-mapper --buildpack heroku/python || echo "App exists"
-          heroku git:remote -a gexp-exchange-mapper
-          git push heroku main
-
-      # Alternative: Deploy to Railway (simpler, no CLI needed)
-      # Uncomment and set RAILWAY_TOKEN secret to use instead of Heroku
-      # - name: Deploy to Railway
-      #   run: |
-      #     npx @railway/cli deploy --service gexp-exchange-mapper
-      #   env:
-      #     RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-
-      # Alternative: Deploy to Render (even simpler - just connect GitHub repo)
-      # No action needed - just connect your GitHub repo to Render.com dashboard
-      # Render auto-deploys on push to main branch
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

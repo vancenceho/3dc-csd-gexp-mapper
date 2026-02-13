@@ -1,0 +1,11 @@
+{
+  "name": "GEXP Exchange Mapper",
+  "short_name": "GEXP",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#6c63ff",
+  "description": "SUTD CSD GEXP Exchange Module Mapper",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}

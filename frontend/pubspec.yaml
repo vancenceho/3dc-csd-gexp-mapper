@@ -1,5 +1,5 @@
 name: gexp_exchange_mapper_flutter
-description: "Flutter web frontend for the GEXP Exchange Mapper, backed by the existing Python API."
+description: "GEXP Exchange Mapper — fully client-side Flutter web app."
 publish_to: "none"
 
 environment:
@@ -8,7 +8,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.0
 
 dev_dependencies:
   flutter_test:
@@ -18,3 +17,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - lib/data/mappings_generated.json
